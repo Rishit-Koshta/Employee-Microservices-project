@@ -1,0 +1,156 @@
+
+#eureka:
+#  instance:
+#    prefer-ip-address: true
+#
+#
+#  client:
+#    register-with-eureka: true
+#    fetch-registry: true
+#    serviceUrl:
+#      defaultZone: http://localhost:8761/eureka
+#
+#spring:
+#  cloud:
+#    gateway:
+#      routes:
+#        - id: EMPLOYEES
+#          uri: lb://EMPLOYEE
+#          predicates:
+#            - path=/employees/**
+#          filters:
+#            - AuthFilter
+#            - name: CircuitBreaker
+#              args:
+#                name: EMPLOYEE-SERVICE
+#                fallbackUri: forward:/employeeServiceFallback
+#
+#        - id: AUTH
+#          uri: lb://AUTH
+#          predicates:
+#            - path=/auth/**
+#
+#
+#        - id: ADDRESS
+#          uri: lb://ADDRESS
+#          predicates:
+#            - path=/address/**
+#          filters:
+#            - AuthFilter
+#            - name: CircuitBreaker
+#              args:
+#                name: ADDRESS-SERVICE
+#                fallbackUri: forward:/addressServiceFallback
+#
+#
+#resilience4j:
+#  timelimiter:
+#  instances:
+#    EMPLOYEE-SERVICE:
+#      timeoutDuration: 5s
+#    ADDRESS-SERVICE:
+#      timeoutDuration: 5s
+#
+#  circuitbreaker:
+#    instances:
+#      EMPLOYEE-SERVICE:
+#        registerHealthIndicator: true
+#        eventConsumerBufferSize: 10
+#        slidingWindowSize: 5
+#        minimumNumberOfCalls: 5
+#        failureRateThreshold: 50
+#        waitDurationInOpenState: 6s
+#        automaticTransitionFromOpenToHalfOpenEnabled: true
+#        permittedNumberOfCallsInHalfOpenState: 3
+#        slidingWindowType: COUNT_BASED
+#
+#      ADDRESS-SERVICE:
+#        registerHealthIndicator: true
+#        eventConsumerBufferSize: 10
+#        slidingWindowSize: 5
+#        minimumNumberOfCalls: 5
+#        failureRateThreshold: 50
+#        waitDurationInOpenState: 6s
+#        automaticTransitionFromOpenToHalfOpenEnabled: true
+#        permittedNumberOfCallsInHalfOpenState: 3
+#        slidingWindowType: COUNT_BASED
+#
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,metrics,circuitbreakers
+#  health:
+#    circuitbreakers:
+#      enabled: true
+#  endpoint:
+#    health:
+#      show-details: always
+
+
+#eureka:
+#  instance:
+#    prefer-ip-address: true
+#
+#  client:
+#    register-with-eureka: true
+#    fetch-registry: true
+#    serviceUrl:
+#      defaultZone: http://localhost:8761/eureka
+
+spring:
+  main:
+    web-application-type: reactive
+
+  cloud:
+    gateway:
+      routes:
+        - id: EMPLOYEES
+          uri: lb://EMPLOYEE
+          predicates:
+            - Path=/employees/**
+          filters:
+            - AuthFilter
+            - name: CircuitBreaker
+              args:
+                name: EMPLOYEE-SERVICE
+                fallbackUri: forward:/employeeServiceFallback
+
+        - id: AUTH
+          uri: lb://AUTH
+          predicates:
+            - Path=/auth/**
+
+        - id: ADDRESS
+          uri: lb://ADDRESS
+          predicates:
+            - Path=/address/**
+          filters:
+            - AuthFilter
+            - name: CircuitBreaker
+              args:
+                name: ADDRESS-SERVICE
+                fallbackUri: forward:/addressServiceFallback
+
+resilience4j:
+  timelimiter:
+    instances:
+      EMPLOYEE-SERVICE:
+        timeoutDuration: 5s
+      ADDRESS-SERVICE:
+        timeoutDuration: 5s
+
+  circuitbreaker:
+    instances:
+      EMPLOYEE-SERVICE:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 6s
+
+      ADDRESS-SERVICE:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 6s
